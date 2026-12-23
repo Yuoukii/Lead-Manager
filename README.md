@@ -1,2 +1,92 @@
-# Lead-Manager
-Python-based lead management system with FastAPI, SQLite, web dashboard and Telegram integration.
+# Lead Manager
+
+Локальный MVP системы приёма и управления заявками на Python. Проект создан как портфолио-разработка.
+
+## Возможности
+
+- Веб-форма для отправки заявок.
+- FastAPI backend и REST API.
+- Хранение заявок в SQLite.
+- Управление статусами заявок.
+- Telegram-уведомления о новых заявках.
+- Telegram-панель менеджера с просмотром заявок и сменой статусов.
+- Динамическая нумерация активных заявок: после закрытия заявки номера пересчитываются.
+
+## Стек
+
+- Python
+- FastAPI
+- SQLite
+- Telegram Bot API
+- HTML, CSS, JavaScript
+- Requests
+
+## Требования
+
+- Windows 10/11
+- Python 3.11 или новее
+- Telegram-бот (необязательно для локального запуска веб-панели)
+
+## Быстрый запуск на Windows
+
+1. Склонируйте репозиторий или скачайте ZIP.
+2. Создайте `.env` на основе `.env.example`.
+3. При необходимости заполните `TELEGRAM_BOT_TOKEN` и `TELEGRAM_CHAT_ID`.
+4. Запустите `run_windows.bat`.
+5. Откройте http://127.0.0.1:8000.
+
+Можно также запустить вручную:
+
+```powershell
+py -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+copy .env.example .env
+py -m uvicorn main:app --host 127.0.0.1 --port 8000
+```
+
+## Настройка Telegram
+
+В `.env`:
+
+```env
+TELEGRAM_BOT_TOKEN=токен_от_BotFather
+TELEGRAM_CHAT_ID=идентификатор_чата
+REMINDER_MINUTES=15
+REMINDER_REPEAT_MINUTES=60
+```
+
+Если Telegram не настроен, веб-часть можно запускать без него.
+
+**Не публикуйте `.env`, токен бота, реальные телефоны клиентов или файл базы данных.**
+
+## Структура проекта
+
+```text
+Lead-Manager/
+├── main.py
+├── static/
+│   └── index.html
+├── requirements.txt
+├── .env.example
+├── .gitignore
+├── run_windows.bat
+└── README.md
+```
+
+## API
+
+- `GET /health` — состояние приложения.
+- `POST /api/leads` — создать заявку.
+- `GET /api/leads` — получить список заявок.
+- `PATCH /api/leads/{lead_id}/status` — изменить статус.
+
+После запуска интерактивная документация API доступна по адресу http://127.0.0.1:8000/docs.
+
+## Важно: статус проекта
+
+Это демонстрационный MVP для портфолио, а не готовая production-система. Перед использованием с реальными клиентами необходимы как минимум аутентификация и разграничение доступа, защита API, HTTPS, ограничение частоты запросов, безопасное управление секретами, резервное копирование и проверка требований к обработке персональных данных.
+
+## Лицензия
+
+Пока лицензия не назначена. Перед публичным распространением выберите лицензию и добавьте файл `LICENSE`.

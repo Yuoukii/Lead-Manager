@@ -1,0 +1,13 @@
+.env
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.db
+*.sqlite3
+*message_ids*.json
+chat_message_ids.json
+panel_message_ids.json
+.idea/
+.vscode/
+Thumbs.db
