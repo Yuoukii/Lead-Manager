@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lead Manager — демо</title>
+  <style>
+    *{box-sizing:border-box}body{font-family:Arial,sans-serif;background:#f3f5f8;color:#182230;margin:0;padding:24px}
+    .wrap{max-width:1000px;margin:auto}.card{background:white;border:1px solid #e1e6ed;border-radius:14px;padding:20px;margin-bottom:18px}
+    h1{margin:0 0 8px}h2{font-size:19px;margin:0 0 16px}.muted{color:#667085;font-size:14px}
+    form{display:grid;grid-template-columns:1fr 1fr;gap:12px}input,select,textarea,button{font:inherit;padding:11px;border:1px solid #cfd6df;border-radius:8px;width:100%}
+    textarea{grid-column:1/-1;min-height:75px}button{background:#1769e0;color:white;border:0;cursor:pointer;font-weight:600}
+    .wide{grid-column:1/-1}.lead{border-top:1px solid #edf0f3;padding:14px 0;display:grid;grid-template-columns:1fr 190px;gap:12px}
+    .lead:first-child{border-top:0}.lead strong{display:block;margin-bottom:5px}.lead small{color:#667085}
+    .status{font-size:13px}.notice{padding:10px;background:#eef5ff;border-radius:8px;margin-top:12px;font-size:14px}
+    @media(max-width:650px){body{padding:12px}form{grid-template-columns:1fr}.wide,textarea{grid-column:auto}.lead{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <h1>Lead Manager</h1>
+    <div class="muted">Демонстрационная система приёма и контроля заявок</div>
+    <div class="notice">Тестовая форма. Не вводите реальные персональные данные клиентов в демонстрацию.</div>
+  </div>
+  <div class="card">
+    <h2>Оставить тестовую заявку</h2>
+    <form id="leadForm">
+      <input name="name" placeholder="Имя клиента" minlength="2" required>
+      <input name="phone" placeholder="Телефон" minlength="5" required>
+      <input name="service" placeholder="Какая услуга нужна?" required>
+      <input name="comment" placeholder="Комментарий (необязательно)">
+      <button class="wide" type="submit">Отправить заявку</button>
+    </form>
+    <p id="result" class="muted"></p>
+  </div>
+  <div class="card">
+    <h2>Заявки и статусы</h2>
+    <div id="leads" class="muted">Загрузка...</div>
+  </div>
+</div>
+<script>
+const form = document.getElementById('leadForm');
+const result = document.getElementById('result');
+const leadsBox = document.getElementById('leads');
+const statuses = ['Новая','В работе','Перезвонить','Завершена','Не подходит'];
+
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const data = Object.fromEntries(new FormData(form).entries());
+  try {
+    const response = await fetch('/api/leads', {
+      method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)
+    });
+    const answer = await response.json();
+    if (!response.ok) throw new Error(answer.detail || 'Не удалось создать заявку');
+    result.textContent = 'Заявка сохранена';
+    form.reset();
+    loadLeads();
+  } catch (error) { result.textContent = 'Ошибка: ' + error.message; }
+});
+
+async function changeStatus(id, status) {
+  const response = await fetch(`/api/leads/${id}/status`, {
+    method:'PATCH', headers:{'Content-Type':'application/json'}, body:JSON.stringify({status})
+  });
+  if (!response.ok) { alert('Не удалось изменить статус'); return; }
+  loadLeads();
+}
+
+async function loadLeads() {
+  try {
+    const response = await fetch('/api/leads');
+    const leads = await response.json();
+    if (!leads.length) { leadsBox.textContent = 'Пока заявок нет.'; return; }
+    leadsBox.innerHTML = leads.map(lead => `
+      <div class="lead">
+        <div>
+          <strong>Заявка №${lead.display_number} — ${escapeHtml(lead.name)}</strong>
+          <div>${escapeHtml(lead.phone)} · ${escapeHtml(lead.service)}</div>
+          <small>${escapeHtml(lead.comment || 'Без комментария')} · ${escapeHtml(lead.created_at)}</small>
+        </div>
+        <select class="status" aria-label="Статус заявки ${lead.display_number}" onchange="changeStatus(${lead.id}, this.value)">
+          ${statuses.map(s => `<option ${s===lead.status?'selected':''}>${s}</option>`).join('')}
+        </select>
+      </div>`).join('');
+  } catch { leadsBox.textContent = 'Не удалось загрузить заявки.'; }
+}
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+loadLeads();
+setInterval(loadLeads, 10000);
+</script>
+</body>
+</html>
